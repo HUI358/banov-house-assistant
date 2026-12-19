@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巴公房子 · 中英文住客助手 | Banov House Bilingual Guest Assistant</title>
+<style>
+  :root{
+    --paper:#F6F1E8; --paper2:#FFFDF8; --ink:#22211F; --muted:#706A60;
+    --line:#D9CEBB; --brick:#9E4B3F; --brick-dark:#7C382F; --gold:#B58B4C;
+    --green:#3A6B58; --blue:#395A78; --shadow:0 16px 44px rgba(64,45,30,.12);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;line-height:1.65}
+  button,input{font:inherit}
+  a{color:inherit}
+  .topbar{height:6px;background:linear-gradient(90deg,var(--brick),var(--gold),var(--green))}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 28px 70px}
+  header{padding:34px 0 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+  .brand{display:flex;gap:16px;align-items:center}
+  .mark{width:62px;height:62px;border:2px solid var(--brick);border-radius:50% 50% 8px 8px;display:grid;place-items:center;color:var(--brick);font-weight:800;font-size:22px;background:var(--paper2);box-shadow:inset 0 0 0 5px var(--paper2),inset 0 0 0 6px var(--gold)}
+  h1{margin:0;font-size:27px;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .status{display:flex;align-items:center;gap:9px;background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:13px;white-space:nowrap}
+  .dot{width:9px;height:9px;border-radius:50%;background:#3E9B72;box-shadow:0 0 0 4px rgba(62,155,114,.15)}
+  .hero{background:var(--ink);color:#F9F4EA;border-radius:22px;padding:30px 34px;display:grid;grid-template-columns:1.25fr .75fr;gap:34px;box-shadow:var(--shadow)}
+  .hero h2{margin:0 0 8px;font-size:31px;line-height:1.25}
+  .hero p{margin:0;color:#D9D1C3}
+  .quick{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+  .chip{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);border-radius:999px;padding:8px 13px;font-size:13px;cursor:pointer;color:#F9F4EA}
+  .chip:hover{background:rgba(255,255,255,.15)}
+  .hero-card{background:#F9F4EA;color:var(--ink);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:center}
+  .hero-card .k{font-size:12px;color:var(--muted);letter-spacing:1px}
+  .hero-card .v{font-size:21px;font-weight:800;margin:4px 0 14px}
+  .hero-card .line{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:9px;margin-top:9px;font-size:13px}
+  .banner{margin-top:22px;border:1px solid #E4C8A5;background:#FFF8EC;border-radius:14px;padding:13px 18px;font-size:13px;color:#6B5230;display:flex;gap:10px;align-items:flex-start}
+  .banner b{color:#8A5A1E}
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:24px;margin-top:24px}
+  aside{background:var(--paper2);border:1px solid var(--line);border-radius:18px;padding:18px;height:max-content;position:sticky;top:18px}
+  .aside-title{font-size:12px;color:var(--muted);letter-spacing:1.2px;margin:0 0 10px}
+  .cat{width:100%;border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;color:var(--ink);font-size:14px}
+  .cat:hover{background:#F4EDE1}
+  .cat.active{background:var(--brick);color:#fff;font-weight:700}
+  .cat small{opacity:.65}
+  .aside-note{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  main{min-width:0}
+  .toolbar{display:flex;gap:10px;align-items:center;background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:sticky;top:12px;z-index:4}
+  #search{flex:1;border:0;outline:0;background:transparent;padding:8px 6px;font-size:15px}
+  .lang{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .lang button{border:0;background:transparent;padding:7px 11px;cursor:pointer;font-size:12px;color:var(--muted)}
+  .lang button.active{background:var(--ink);color:#fff}
+  #count{font-size:12px;color:var(--muted);white-space:nowrap}
+  .section-head{margin:28px 0 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .section-head h3{margin:0;font-size:21px}
+  .section-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .qa{background:var(--paper2);border:1px solid var(--line);border-left:4px solid var(--brick);border-radius:13px;padding:16px 17px;cursor:pointer;transition:.15s;min-height:122px}
+  .qa:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(64,45,30,.09)}
+  .qa .tag{font-size:11px;color:var(--brick);font-weight:800;letter-spacing:.7px}
+  .qa h4{margin:5px 0 7px;font-size:15px;line-height:1.45}
+  .qa .en{color:var(--muted);font-size:12px;margin:0;line-height:1.4}
+  .qa .ans{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:#4B463E}
+  .qa.open .ans{display:block}
+  .qa.open{border-left-color:var(--green)}
+  .qa .ans .enline{display:block;color:var(--blue);margin-top:6px}
+  .pill{display:inline-block;background:#EFE6D8;border-radius:5px;padding:1px 6px;font-size:11px;margin-left:5px;color:#6D5A3E}
+  .src{font-size:11px;color:var(--muted);margin-top:7px}
+  .src a{color:var(--blue);text-decoration:none}
+  .source-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+  .card{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card h4{margin:0 0 12px;font-size:16px}
+  .timeline{position:relative;padding-left:18px;border-left:2px solid var(--gold)}
+  .event{position:relative;margin-bottom:14px}
+  .event:before{content:"";position:absolute;left:-24px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--brick)}
+  .year{font-weight:800;color:var(--brick);font-size:13px}
+  .event p{margin:1px 0;font-size:13px}
+  .refs{font-size:12px;color:#4B463E}
+  .refs ol{padding-left:20px;margin:8px 0}
+  .refs li{margin-bottom:10px}
+  .refs a{color:var(--blue);word-break:break-all}
+  .callout{background:#F3E9DA;border:1px solid #DFC7A8;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:12px}
+  .contact{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .contact .num{font-size:25px;font-weight:800;color:var(--brick);letter-spacing:.5px}
+  .contact .label{font-size:12px;color:var(--muted)}
+  .script{background:#F8F4EC;border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:13px;margin:8px 0}
+  .script .en{color:var(--blue);display:block;margin-top:5px}
+  .handoff{background:linear-gradient(135deg,#2F2A25,#46372E);color:#FFF7EA;border-radius:16px;padding:22px;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .handoff h4{margin:0 0 5px;font-size:18px}
+  .handoff p{margin:0;font-size:12px;color:#D7CBB7}
+  .bigbtn{border:0;background:#F2C879;color:#3B2A18;border-radius:11px;padding:13px 21px;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
+  .bigbtn:hover{background:#FFD891}
+  .modal{position:fixed;inset:0;background:rgba(20,17,14,.62);display:none;place-items:center;z-index:20;padding:20px}
+  .modal.show{display:grid}
+  .modal-box{background:var(--paper2);border-radius:18px;max-width:520px;width:100%;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+  .modal-box h3{margin:0 0 4px}
+  .modal-box .meta{color:var(--muted);font-size:13px}
+  .modal-box textarea{width:100%;min-height:100px;margin-top:15px;border:1px solid var(--line);border-radius:10px;padding:11px;resize:vertical;background:#fff}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:15px}
+  .secondary{border:1px solid var(--line);background:transparent;border-radius:9px;padding:10px 15px;cursor:pointer}
+  .primary{border:0;background:var(--brick);color:#fff;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:700}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:20px}
+  .assistant{position:fixed;right:22px;bottom:22px;z-index:15;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .assistant-panel{width:344px;max-width:calc(100vw - 32px);background:var(--paper2);border:1px solid var(--line);border-top:4px solid var(--brick);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(40,25,15,.24);display:none}
+  .assistant-panel.show{display:block;animation:pop .22s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  .assistant-head{display:flex;gap:11px;align-items:center}
+  .assistant-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--brick),var(--gold));color:#fff;display:grid;place-items:center;font-size:20px;flex:none;position:relative}
+  .assistant-avatar.speaking:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--gold);animation:pulse 1.1s infinite}
+  @keyframes pulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+  .assistant-name{font-weight:800;font-size:14px;line-height:1.25}
+  .assistant-name small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+  .assistant-status{font-size:11px;color:var(--green)}
+  .assistant-close{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;margin-left:auto;padding:0 2px}
+  .assistant-transcript{margin-top:12px;background:#F7F2E9;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12.5px;min-height:52px;max-height:132px;overflow:auto;color:#4B463E}
+  .assistant-transcript .en{color:var(--blue);display:block;margin-top:6px}
+  .assistant-ctrl{display:flex;align-items:center;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .voice-lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .voice-lang button{border:0;background:transparent;padding:5px 10px;font-size:11px;cursor:pointer;color:var(--muted)}
+  .voice-lang button.active{background:var(--brick);color:#fff}
+  .voice-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer}
+  .voice-btn:hover{border-color:var(--brick)}
+  .assistant-launch{border:0;background:var(--ink);color:#FFF6E8;border-radius:999px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+  .assistant-launch .mini{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--brick),var(--gold));display:grid;place-items:center;font-size:12px}
+  /* ===== 新增：使用说明按钮 ===== */
+  .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .help-btn{border:1px solid var(--brick);background:var(--paper2);color:var(--brick);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .help-btn:hover{background:var(--brick);color:#fff}
+  /* ===== 新增：左侧在线对话入口 ===== */
+  .chat-entry{width:100%;margin-top:14px;border:1px solid var(--brick);background:linear-gradient(135deg,#FFF6E9,#F7E7CE);color:var(--brick-dark);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font-weight:800;font-size:14px;display:flex;flex-direction:column;gap:2px}
+  .chat-entry:hover{background:var(--brick);color:#fff}
+  .chat-entry small{font-weight:500;font-size:11px;opacity:.8}
+  /* ===== 新增：在线对话窗口（左任务栏 + 右对话栏） ===== */
+  .chat-overlay{position:fixed;inset:0;background:rgba(20,17,14,.66);display:none;place-items:center;z-index:40;padding:22px}
+  .chat-overlay.show{display:grid}
+  .chat-shell{width:min(1180px,100%);height:min(760px,92vh);background:var(--paper2);border-radius:20px;box-shadow:0 30px 90px rgba(0,0,0,.35);display:grid;grid-template-columns:250px 1fr;overflow:hidden}
+  .chat-tasks{background:#F3EDE2;border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+  .chat-tasks h4{margin:0 0 4px;font-size:15px}
+  .chat-tasks .tip{font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+  .task{border:1px solid var(--line);background:var(--paper2);border-radius:11px;padding:11px 12px;cursor:pointer;text-align:left;font-size:13px;color:var(--ink);display:flex;gap:9px;align-items:flex-start}
+  .task:hover{border-color:var(--brick)}
+  .task.active{background:var(--brick);color:#fff;border-color:var(--brick)}
+  .task .ico{font-size:17px;line-height:1}
+  .task small{display:block;font-size:10.5px;opacity:.7;margin-top:2px}
+  .chat-tasks .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;font-size:11px;color:var(--muted)}
+  .chat-main{display:flex;flex-direction:column;min-width:0}
+  .chat-head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:var(--paper2)}
+  .chat-head .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brick),var(--gold));color:#fff;display:grid;place-items:center;font-size:17px}
+  .chat-head h3{margin:0;font-size:15px}
+  .chat-head p{margin:0;font-size:11px;color:var(--muted)}
+  .chat-head .close{margin-left:auto;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--muted)}
+  .chat-online{font-size:11px;color:var(--green);display:flex;align-items:center;gap:5px}
+  .chat-log{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px;background:#FBF8F2}
+  .msg{max-width:86%;line-height:1.6;font-size:13px}
+  .msg.user{align-self:flex-end;background:var(--brick);color:#fff;border-radius:14px 14px 3px 14px;padding:10px 14px}
+  .msg.bot{align-self:flex-start;background:var(--paper2);border:1px solid var(--line);border-radius:14px 14px 14px 3px;padding:12px 15px}
+  .msg.bot .who{font-size:10px;color:var(--brick);font-weight:800;letter-spacing:.5px;margin-bottom:5px}
+  .loc-card{margin-top:10px;border:1px solid var(--line);border-radius:11px;padding:12px;background:#FFFBF4}
+  .loc-card .addr{font-weight:800;font-size:14px;color:var(--brick-dark)}
+  .loc-card .row{font-size:12px;margin-top:5px;display:flex;gap:7px}
+  .loc-card .row b{color:var(--muted);font-weight:600;min-width:52px}
+  .map-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .map-links a{font-size:11px;text-decoration:none;border:1px solid var(--brick);color:var(--brick);border-radius:7px;padding:5px 9px}
+  .map-links a:hover{background:var(--brick);color:#fff}
+  .photo-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+  .photo-strip figure{margin:0}
+  .photo-strip img{width:100%;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in}
+  .photo-strip figcaption{font-size:10px;color:var(--muted);margin-top:3px;text-align:center}
+  .chat-note{font-size:10.5px;color:var(--muted);margin-top:8px}
+  .chat-input-row{padding:13px 18px;border-top:1px solid var(--line);display:flex;gap:9px;background:var(--paper2)}
+  .chat-input-row input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:0;font-size:13px;background:#fff}
+  .chat-input-row input:focus{border-color:var(--brick)}
+  .chat-input-row button{border:0;background:var(--brick);color:#fff;border-radius:10px;padding:10px 15px;cursor:pointer;font-size:13px;font-weight:700;white-space:nowrap}
+  .chat-input-row button.ghost{background:transparent;color:var(--brick);border:1px solid var(--brick)}
+  .typing{font-size:11px;color:var(--muted);padding:0 20px 8px;display:none}
+  .typing.show{display:block}
+  /* ===== 新增：使用说明弹窗 ===== */
+  .help-body{max-height:64vh;overflow:auto;font-size:13px;line-height:1.75}
+  .help-body h4{margin:16px 0 6px;font-size:14px;color:var(--brick-dark)}
+  .help-body p,.help-body li{margin:4px 0}
+  .help-body ol,.help-body ul{padding-left:20px;margin:6px 0}
+  .help-body .kbd{background:#EFE6D8;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
+  .help-body .warn{background:#FFF4E2;border-left:3px solid var(--gold);padding:9px 12px;border-radius:6px;color:#6B5230}
+  .hidden{display:none!important}
+  /* 截图模式：隐藏前置区块，让目标内容自然位于页面顶部 */
+  body.shot-qa header,body.shot-qa .hero,body.shot-qa .banner,
+  body.shot-facility header,body.shot-facility .hero,body.shot-facility .banner,
+  body.shot-history header,body.shot-history .hero,body.shot-history .banner,body.shot-history aside,body.shot-history .toolbar,body.shot-history .grid,body.shot-history .section-head:not(#history),
+  body.shot-handoff header,body.shot-handoff .hero,body.shot-handoff .banner,body.shot-handoff aside,body.shot-handoff .toolbar,body.shot-handoff .grid,body.shot-handoff .section-head:not(#handoff),body.shot-handoff .source-layout{display:none!important}
+  body.shot-qa .layout,body.shot-facility .layout,body.shot-history .layout{margin-top:8px}
+  body.shot-history .layout,body.shot-handoff .layout{display:block;max-width:1120px}
+  @media (max-width:900px){.hero,.layout,.source-layout,.contact{grid-template-columns:1fr}.grid{grid-template-columns:1fr}aside{position:static}.handoff{align-items:flex-start;flex-direction:column}}
+  @media print{body{background:#fff}.topbar,.toolbar,aside,.chip,.bigbtn{display:none!important}.layout{display:block}.hero{box-shadow:none}.qa .ans{display:block}.grid{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">巴公</div>
+      <div>
+        <h1>巴公房子 · 中英文住客助手</h1>
+        <div class="sub">Banov House Bilingual Guest Assistant · 查询 / 问答 / 一键转人工</div>
+      </div>
+    </div>
+    <div class="head-actions">
+      
+      <button class="help-btn" id="helpBtn">📖 使用说明 / Help</button>
+    </div>
+  </header>
+
+  <section class="hero" id="overview">
+    <div>
+      <h2>百年老建筑，今天怎么住？<br>一站式查清楚。</h2>
+      <p>覆盖入住、房间设施、早餐与餐厅、周边、交通、建筑历史。点击卡片看答案，点击快捷问题直接定位；需要人工时一键生成转接单。</p>
+      <div class="quick">
+        <button class="chip" data-q="q1">几点入住？ <span class="en">Check-in time?</span></button>
+        <button class="chip" data-q="q4">有早餐吗？ <span class="en">Breakfast?</span></button>
+        <button class="chip" data-q="q8">怎么去黄鹤楼？ <span class="en">Yellow Crane Tower?</span></button>
+        <button class="chip" data-q="q12">巴公房子多少年历史？ <span class="en">How old is it?</span></button>
+        <button class="chip" data-q="q17">怎么转人工？ <span class="en">Speak to a human?</span></button>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="k">WELCOME / 酒店信息</div>
+      <div class="v">武汉风貌巴公邸酒店</div>
+      <div class="line"><span>地址</span><b>武汉市江岸区洞庭街 73 号</b></div>
+      <div class="line"><span>电话</span><b>027-59325588</b></div>
+      <div class="line"><span>建成 / 开业</span><b>1910 / 2024</b></div>
+      <div class="line"><span>客房</span><b>45 间，以套房为主</b></div>
+    </div>
+  </section>
+
+  <div class="banner"><b>信息边界：</b>本页按酒店官网、武汉市政府及武汉地方志公开资料整编；房价、早餐是否含在订单内、接送机收费、当天营业状态等以酒店当日答复和预订订单为准。本页不收集身份证件、银行卡、房号等敏感信息。</div>
+
+  <div class="layout">
+    <aside>
+      <p class="aside-title">知识分类 / CATEGORIES</p>
+      <button class="cat active" data-cat="all">全部问题 <small>20</small></button>
+      <button class="cat" data-cat="stay">入住与客房 <small>6</small></button>
+      <button class="cat" data-cat="facility">设施与餐饮 <small>4</small></button>
+      <button class="cat" data-cat="area">周边与交通 <small>4</small></button>
+      <button class="cat" data-cat="history">历史与建筑 <small>4</small></button>
+      <button class="cat" data-cat="service">转人工与服务 <small>2</small></button>
+      <button class="chat-entry" id="chatEntry">💬 在线对话 / Live Chat<small>左任务栏 · 右对话栏｜地点 · 周边照片 · 联网搜索</small></button>
+      <div class="aside-note">演示提示：按 <b>Ctrl+K</b> 聚焦搜索框；点击任意卡片展开双语答案。所有内容均可离线使用。</div>
+    </aside>
+
+    <main>
+      <div class="toolbar">
+        <input id="search" placeholder="搜索关键词：入住 / breakfast / 地铁 / 巴诺夫 …" aria-label="搜索问题">
+        <div class="lang"><button class="active" data-lang="both">中英</button><button data-lang="zh">中</button><button data-lang="en">EN</button></div>
+        <span id="count">20 / 20</span>
+      </div>
+
+      <div class="section-head">
+        <div><h3>住客高频问答 <span class="pill">20 组</span></h3><p>Guest FAQ · 点击卡片查看完整答案 / Click a card to reveal the answer</p></div>
+      </div>
+      <div class="grid" id="qaGrid"></div>
+      <div id="empty" class="card hidden">没有匹配的问题。可换一个关键词，或直接点右下角「一键转人工」。<br><span class="en">No match. Try another keyword or transfer to a human agent.</span></div>
+
+      <div class="section-head" id="history">
+        <div><h3>巴公房子历史 · 史实与出处</h3><p>History with citations · 每条史实均可追溯到公开来源</p></div>
+      </div>
+      <div class="source-layout">
+        <div class="card">
+          <h4>一条时间线看懂 / Timeline</h4>
+          <div class="timeline">
+            <div class="event"><span class="year">1869</span><p>巴诺夫兄弟来汉口经营茶叶贸易。</p></div>
+            <div class="event"><span class="year">1901</span><p>在汉口俄租界购地并始建高级公寓。</p></div>
+            <div class="event"><span class="year">1910</span><p>公寓建成，即今天所称「巴公房子」。</p></div>
+            <div class="event"><span class="year">1912</span><p>以 18 万两白银售予广东银行。</p></div>
+            <div class="event"><span class="year">1993</span><p>列入武汉市首批一级优秀历史建筑。</p></div>
+            <div class="event"><span class="year">2019 / 2021</span><p>列入《中国世界文化遗产预备名单》／湖北省文物保护单位。</p></div>
+            <div class="event"><span class="year">2023 / 2024</span><p>外立面亮相／巴公邸酒店开业，活化利用为精品酒店。</p></div>
+          </div>
+          <div class="callout"><b>名称小知识：</b>靠兰陵路、先建成、面积较大者俗称「大巴公」；靠黎黄陂路者俗称「小巴公」。整体呈三角形，中部为三角形天井。</div>
+        </div>
+        <div class="card refs">
+          <h4>公开资料来源 / Sources</h4>
+          <ol>
+            <li>武汉市人民政府：《112岁巴公房子露出老底子“活起来”》<br><a href="https://3g.wuhan.gov.cn/zjwh/whly/202205/t20220524_1976148.shtml" target="_blank" rel="noopener">3g.wuhan.gov.cn/zjwh/whly/202205/t20220524_1976148.shtml</a></li>
+            <li>武汉市人民政府：《百年巴公房子变身酒店对外开放》<br><a href="https://www.wuhan.gov.cn/sy/whyw/202412/t20241206_2494358.shtml" target="_blank" rel="noopener">wuhan.gov.cn/sy/whyw/202412/t20241206_2494358.shtml</a></li>
+            <li>武汉地方志数字方志馆：《“巴公房子”凝固的一段历史》<br><a href="https://szfzg.wuhan.gov.cn/book/dfz/bookall/id/1089/category_id/416782.html" target="_blank" rel="noopener">szfzg.wuhan.gov.cn/book/dfz/bookall/id/1089/category_id/416782.html</a></li>
+            <li>武汉风貌巴公邸酒店官网（设施、地址、展览馆时间）<br><a href="http://www.hotelbanov.com" target="_blank" rel="noopener">http://www.hotelbanov.com</a></li>
+            <li>同程酒店页（电话、入住/退房时间、早餐时段，仅作参考）<br><a href="https://m.ly.com/hotel/hotellist?city=192&amp;inDate=2026-12-18&amp;outDate=2026-12-19" target="_blank" rel="noopener">m.ly.com/hotel/hotellist</a></li>
+          </ol>
+          <p style="margin:0">口径说明：历史年份以政府/地方志资料为准；酒店实时规则以酒店官网、订单页及前台为准。</p>
+        </div>
+      </div>
+
+      <div class="section-head" id="handoff">
+        <div><h3>一键转人工 · Human Handoff</h3><p>机器人不猜、不问证件；把上下文整理好，一次转给真人</p></div>
+      </div>
+      <div class="card">
+        <div class="contact">
+          <div><div class="label">酒店前台 / Front desk</div><div class="num">027-59325588</div><div class="label">地址：武汉市江岸区洞庭街 73 号</div></div>
+          <div></div>
+        </div>
+        <div class="script"><b>中文话术：</b>“我现在为您转接前台同事。为避免重复提问，我只同步您已询问的问题类型，不收集证件号、银行卡或房号。请稍等。”<span class="en">EN: “I’m connecting you to our front-desk colleague now. I’ll only share the topic of your question — no ID, card or room number. One moment, please.”</span></div>
+        <div class="handoff">
+          <div><h4>转接单已预填 · 点击即可生成</h4><p id="handoffInfo">上下文：尚未选择问题 · 建议先点击上方任一问答卡片</p></div>
+          <button class="bigbtn" id="transferBtn">一键转人工 / Transfer</button>
+        </div>
+      </div>
+
+      <footer><span>巴公房子中英文住客助手 · 现场演示版 · 生成日期：2026-12-18</span><span>不收集住客证件信息 · No guest ID collected</span></footer>
+    </main>
+  </div>
+</div>
+
+<!-- 新增：在线对话窗口（左任务栏 + 右对话栏） -->
+<div class="chat-overlay" id="chatOverlay">
+  <div class="chat-shell">
+    <div class="chat-tasks">
+      <h4>任务栏 / Tasks</h4>
+      <p class="tip">点一项，右侧对话栏立即作答；也可直接在右下角提问。</p>
+      <button class="task active" data-task="welcome"><span class="ico">💬</span><span>开始对话<small>欢迎语与使用提示</small></span></button>
+      <button class="task" data-task="location"><span class="ico">📍</span><span>准确地点位置<small>地址 · 经纬度 · 一键导航</small></span></button>
+      <button class="task" data-task="photos"><span class="ico">🖼</span><span>周边环境照片<small>巴公房子与黎黄陂路实拍</small></span></button>
+      <button class="task" data-task="traffic"><span class="ico">🚕</span><span>交通到达<small>机场 · 高铁站 · 地铁</small></span></button>
+      <button class="task" data-task="nearby"><span class="ico">🏛</span><span>附近景点<small>黎黄陂路 · 江汉关 · 八七会址</small></span></button>
+      <button class="task" data-task="human"><span class="ico">🛎</span><span>联系前台<small>转人工并生成转接单</small></span></button>
+      <div class="foot">知识库离线可用；未命中问题可点「🌐 联网搜」打开实时搜索。</div>
+    </div>
+    <div class="chat-main">
+      <div class="chat-head">
+        <div class="avatar">🎙</div>
+        <div><h3>我是您的入住管家</h3><p>Banov House Live Chat · 中英文在线问答</p></div>
+        <span class="chat-online"><span class="dot"></span>在线</span>
+        <button class="close" id="chatClose" aria-label="关闭">×</button>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="typing" id="chatTyping">管家正在输入…</div>
+      <div class="chat-input-row">
+        <input id="chatInput" placeholder="输入问题，如：酒店具体在哪里？周边有什么？" aria-label="对话输入">
+        <button class="ghost" id="webSearchBtn" title="用浏览器打开实时搜索">🌐 联网搜</button>
+        <button id="chatSend">发送</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="assistant" id="assistant">
+  <div class="assistant-panel" id="assistantPanel">
+    <div class="assistant-head">
+      <div class="assistant-avatar" id="assistantAvatar">🎙</div>
+      <div><div class="assistant-name">我是您的入住管家<small id="assistantNameEn">I am your check-in butler</small></div><div class="assistant-status" id="assistantStatus">待命中 · Standing by</div></div>
+      <button class="assistant-close" id="assistantClose" aria-label="收起">×</button>
+    </div>
+    <div class="assistant-transcript" id="assistantTranscript">您好！我是您的入住管家。点击任意问答卡片，我会立即为您语音播报答案。<span class="en">Hi! I am your check-in butler. Click any FAQ card and I will read the answer aloud.</span></div>
+    <div class="assistant-ctrl">
+      <div class="voice-lang"><button class="active" data-vlang="zh">中文播报</button><button data-vlang="en">EN 播报</button></div>
+      <button class="voice-btn" id="replayBtn">↻ 重播</button>
+      <button class="voice-btn" id="stopBtn">■ 停止</button>
+    </div>
+  </div>
+  <button class="assistant-launch" id="assistantLaunch"><span class="mini">🎙</span><span>我是您的入住管家</span></button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3>人工转接单 / Human handoff ticket</h3>
+    <div class="meta">已自动填写：问题类型与上下文（不含证件/银行卡/房号）</div>
+    <textarea id="ticket" readonly=""></textarea>
+    <div class="modal-actions"><button class="secondary" id="copyBtn">复制转接单</button><button class="primary" id="closeBtn">完成 / Done</button></div>
+  </div>
+</div>
+<!-- 新增：使用说明弹窗 -->
+<div class="modal" id="helpModal">
+  <div class="modal-box" style="max-width:760px">
+    <h3>📖 使用说明 / How to Use</h3>
+    <div class="meta">巴公房子中英文住客助手 · 一页搞定查询、对话、语音与转人工</div>
+    <div class="help-body">
+      <h4>1. 打开与整体布局</h4>
+      <p>双击 <b>index.html</b> 用 Edge 或 Chrome 打开即可，<b>不需要联网、不需要安装</b>。页面分三块：顶部酒店信息、左侧知识分类、右侧问答主区；右下角是语音管家，右上角是「使用说明」。</p>
+
+      <h4>2. 查问答（原有功能）</h4>
+      <ol>
+        <li>左侧按分类筛选：入住与客房 / 设施与餐饮 / 周边与交通 / 历史与建筑 / 转人工与服务。</li>
+        <li>顶部搜索框输入中文或英文关键词，如「早餐」「breakfast」「巴诺夫」；按 <span class="kbd">Ctrl+K</span> 快速聚焦。</li>
+        <li>点击任意问答卡片展开答案，答案同时给出中文、英文和出处说明。</li>
+        <li>顶部「中英 / 中 / EN」只控制<b>页面显示</b>的语言。</li>
+      </ol>
+
+      <h4>3. 在线对话窗口（新增）</h4>
+      <ol>
+        <li>点击左侧分类下方的「💬 在线对话 / Live Chat」，打开对话窗口。</li>
+        <li>窗口<b>左侧是任务栏</b>：开始对话、准确地点位置、周边环境照片、交通到达、附近景点、联系前台——点任一项，右侧立即作答。</li>
+        <li><b>右侧是对话栏</b>：可自由输入中英文问题，管家会从内置知识库检索并回答；问「位置」「地址」会给出精确地址、经纬度与一键导航，问「周边」「照片」会展示实拍照片。</li>
+        <li>若问题超出知识库，点「🌐 联网搜」会在新标签页打开实时搜索结果；本页本身保持离线可用。</li>
+      </ol>
+
+      <h4>4. 我是您的入住管家（语音播报）</h4>
+      <ol>
+        <li>点右下角黑色胶囊展开语音面板，首次展开会问候您。</li>
+        <li>之后点击任意问答卡片，管家会<b>根据当前对话即时语音播报</b>对应答案，面板同步显示播报文字。</li>
+        <li>面板内「中文播报 / EN 播报」控制<b>听</b>的语言，与页面显示语言互不影响；「↻ 重播」「■ 停止」可控制播放。</li>
+      </ol>
+
+      <h4>5. 一键转人工（已改进）</h4>
+      <p>点击「一键转人工 / Transfer」后，页面会<b>立刻提示「正在为您联系酒店前台，请稍后。」</b>，随后弹出预填好的转接单（含问题类型、时间、中英文主题），可一键复制交给前台。前台电话：<b>027-59325588</b>。</p>
+
+      <h4>6. 隐私与信息边界</h4>
+      <div class="warn">机器人<b>不收集</b>身份证件、银行卡、房号或验证码；涉及订单核验的问题一律交给前台在官方渠道处理。房价、早餐时段、接送机收费等实时信息以酒店当日答复与您的订单为准。历史年份来自武汉市政府、武汉地方志与酒店官网公开资料。</div>
+    </div>
+    <div class="modal-actions"><button class="primary" id="helpClose">知道了 / Got it</button></div>
+  </div>
+</div>
+<div class="toast" id="toast">已复制转接单</div>
+
+<script>
+const DATA=[
+{id:'q1',cat:'stay',zh:'现在入住和退房是几点？',en:'What are the check-in and check-out times?',a:'参考公开预订平台信息：15:00 后办理入住，12:00 前退房；提前入住或延迟退房需视房态确认。准确规则请以订单页或前台为准。',ae:'Check-in is from 15:00 and check-out is before 12:00, subject to availability. Please confirm with your booking or the front desk.',s:'同程酒店页（实时规则以酒店确认为准）'},
+{id:'q2',cat:'stay',zh:'可以寄存行李吗？',en:'Can I store my luggage?',a:'可以。公开平台显示酒店提供免费行李寄存，并可在入住前、退房后寄存；领取时请出示寄存凭证。',ae:'Yes. Complimentary luggage storage is listed, before check-in and after check-out. Please keep your baggage tag.',s:'同程酒店页'},
+{id:'q3',cat:'stay',zh:'房间有吹风机、拖鞋和洗漱用品吗？',en:'Are a hair dryer, slippers and toiletries provided?',a:'官网 Q&A 显示所有客房配备戴森吹风机，洗护用品为 KARL LAGERFELD（卡尔·拉格斐）。其他备品如有缺失，请联系前台补送。',ae:'All rooms have a Dyson hair dryer and KARL LAGERFELD toiletries, according to the hotel website. Contact the front desk if anything is missing.',s:'酒店官网 · 关于我们 / Q&A'},
+{id:'q4',cat:'facility',zh:'酒店有早餐吗？几点供应？',en:'Is breakfast served, and when?',a:'公开预订平台显示早餐为单点，西式与中式可选，工作日 07:00–10:00、周末 07:00–10:30；是否包含在房费内请查看您的订单。',ae:'Breakfast is à la carte, with Chinese and Western options: 07:00–10:00 on weekdays and 07:00–10:30 on weekends. Check your booking for inclusion.',s:'Trip.com / 同程公开页面（当日以酒店确认为准）'},
+{id:'q5',cat:'facility',zh:'酒店里有餐厅吗？客人之外能去吗？',en:'Is there a restaurant? Can non-guests dine there?',a:'有。巴公小酒馆（Le Marchand）位于酒店一楼，主打现代西式料理创新融合；官网说明对所有客人开放，非住客也可前往。',ae:'Yes. Le Marchand is on the first floor, serving modern Western fusion cuisine. The website says it is open to all guests and visitors.',s:'酒店官网 · 关于我们'},
+{id:'q6',cat:'facility',zh:'有游泳池和健身房吗？',en:'Do you have a pool or gym?',a:'酒店暂未配备游泳池。四楼设有 24 小时健身房，住店客人可免费使用。',ae:'There is no pool. A 24-hour gym on the fourth floor is free for in-house guests.',s:'酒店官网 · Q&A'},
+{id:'q7',cat:'facility',zh:'可以带宠物入住吗？',en:'Can I bring a pet?',a:'官网说明目前宠物无法入住。如为导盲犬等服务型动物，请提前电话沟通确认。',ae:'Pets cannot stay at the hotel at present. For service animals, please call ahead to confirm.',s:'酒店官网 · Q&A'},
+{id:'q8',cat:'area',zh:'从酒店怎么去黄鹤楼？',en:'How do I get to the Yellow Crane Tower?',a:'打车约 10–15 分钟。公交可查「鄱阳街兰陵路」站，或导航至黄鹤楼景区；节假日景区周边车流较大，建议预留更多时间。',ae:'A taxi ride takes about 10–15 minutes. You may also search the nearby Poyang Street–Lanling Road bus stop and navigate to the scenic area.',s:'周边导航建议（出发前以地图实时路线为准）'},
+{id:'q9',cat:'area',zh:'黎黄陂路步行街远吗？附近还有什么？',en:'Is the Li Huangpi Road area nearby?',a:'酒店就在黎黄陂路历史街区旁，步行可达。附近还有宋庆龄汉口旧居、八七会议会址、江汉关与江滩，适合安排半日步行游。',ae:'The hotel sits beside the Li Huangpi Road historic district. Nearby sites include the Soong Ching Ling former residence, the August 7th Meeting Site, the Hankow Customs House and the riverfront.',s:'武汉市政府文旅资料 / 地图位置'},
+{id:'q10',cat:'area',zh:'附近有哪些地铁站和火车站？',en:'Which metro and railway stations are nearby?',a:'酒店官网列出江汉路站 C 口、大智路站 B 口等出站指引；汉口站驾车约 7 公里、约 30 分钟。实际路线请按地图实时导航。',ae:'The hotel lists Jianghan Road Exit C and Dazhi Road Exit B. Hankou Railway Station is about 7 km / 30 minutes by car.',s:'酒店官网 · 交通指南'},
+{id:'q11',cat:'area',zh:'从天河机场到酒店要多久？',en:'How far is Tianhe Airport?',a:'官网显示从武汉天河机场驾车约 27 公里、约 40 分钟；酒店提供接送机服务，收费标准需电话确认。',ae:'Tianhe Airport is about 27 km / 40 minutes by car. The hotel offers airport transfer; please call for pricing.',s:'酒店官网 · 交通指南 / Q&A'},
+{id:'q12',cat:'history',zh:'巴公房子有多少年历史？',en:'How old is Banov House?',a:'巴公房子 1901 年始建、1910 年建成，到 2026 年已有 116 年历史；由俄国茶商巴诺夫兄弟出资兴建。',ae:'Construction began in 1901 and was completed in 1910, making the building 116 years old in 2026. It was commissioned by the Russian tea merchants Panoff brothers.',s:'武汉市政府 / 酒店官网'},
+{id:'q13',cat:'history',zh:'为什么叫「巴公房子」？谁建造的？',en:'Why is it called Banov House? Who built it?',a:'「巴公」是汉口人对俄国茶商巴诺夫（J. K. Panoff）的俗称。地方志记载，巴诺夫与齐勒·巴诺夫兄弟在汉口俄租界购地建楼；景明洋行设计，永茂昌、广大昌营造厂施工。',ae:'“Ba Gong” was the local name for Russian tea merchant J. K. Panoff. Local gazetteers record that the Panoff brothers commissioned the building, designed by G. B. Moorhead & Co. and built by Chinese contractors.',s:'武汉地方志数字方志馆 / 武汉市政府'},
+{id:'q14',cat:'history',zh:'「大巴公」和「小巴公」有什么区别？',en:'What is the difference between Da Ba Gong and Xiao Ba Gong?',a:'两栋楼紧密相连，靠兰陵路、先建成、面积较大的俗称「大巴公」；靠黎黄陂路的俗称「小巴公」。中部有三角形天井，相当于内院。',ae:'The two wings stand side by side. The larger, earlier section near Lanling Road is called Da Ba Gong; the section near Li Huangpi Road is Xiao Ba Gong. A triangular courtyard lies between them.',s:'武汉市政府 · 112岁巴公房子'},
+{id:'q15',cat:'history',zh:'这座建筑有哪些特别之处？',en:'What makes the architecture special?',a:'近代古典复兴风格，红砖砌筑、砖木结构，地下一层地上三层；廊檐、露台、曲栏、拱券和立柱精致，曾是汉口最大的高等公寓楼。',ae:'It is a classical revival building in red brick with a timber structure, one basement level and three storeys, with fine arcades, terraces, curved railings, arches and columns. It was once Hankou’s largest high-end apartment block.',s:'武汉市政府 / 酒店官网'},
+{id:'q16',cat:'history',zh:'酒店里的万里茶道展览馆怎么参观？',en:'How can I visit the Tea Road Exhibition Hall?',a:'酒店官网显示万里茶道展览馆位于一楼，开放时间 9:00–17:00，每周一休馆；以科技手段讲述巴诺夫兄弟与巴公房子的万里茶道故事。',ae:'The Tea Road Exhibition Hall is on the first floor, open 09:00–17:00 and closed on Mondays. It tells the story of the Panoff brothers and the historic tea trade.',s:'酒店官网 · 首页'},
+{id:'q17',cat:'service',zh:'我想找真人怎么办？会问我的证件号吗？',en:'How do I reach a human? Will you ask for my ID?',a:'点击右下角「一键转人工」即可。机器人只同步问题类型，不收集身份证件、银行卡或房号；涉及订单核验时，由前台在官方渠道完成。',ae:'Tap “Transfer to human”. We share only your question topic — never ID, card or room details. Any verification is handled by the front desk through official channels.',s:'本项目服务规则'},
+{id:'q18',cat:'service',zh:'房间钥匙、发票或押金问题谁来处理？',en:'Who handles keys, invoices or deposits?',a:'这类问题需要核验订单，请一键转人工或拨打前台 027-59325588。机器人不会索要验证码、身份证号、银行卡号或完整房号。',ae:'These require order verification. Use one-click transfer or call 027-59325588. The bot will never ask for verification codes, ID numbers, card numbers or full room numbers.',s:'本项目服务规则 / 酒店电话'},
+{id:'q19',cat:'stay',zh:'酒店共有多少间房？房间大概多大？',en:'How many rooms are there and how large are they?',a:'酒店共有 45 间客房，以套房为主。公开报道显示，巴公套房仅 3 间，每间约 170 平方米，带户外露台，可俯瞰黎黄陂路。',ae:'There are 45 rooms, mostly suites. Public reporting notes three 170 m² Banov Suites with outdoor terraces overlooking Li Huangpi Road.',s:'武汉市政府 · 百年巴公房子变身酒店'},
+{id:'q20',cat:'stay',zh:'酒店可以提供接送机吗？',en:'Does the hotel provide airport transfer?',a:'官网 Q&A 表示提供接送机服务。请至少提前一天致电 027-59325588，说明航班与人数，并确认收费与等候地点。',ae:'The hotel website confirms airport transfer. Please call 027-59325588 at least one day ahead with your flight details and party size to confirm the fee and meeting point.',s:'酒店官网 · Q&A / 电话'}
+];
+const grid=document.getElementById('qaGrid');
+let currentCat='all',lang='both',activeId=null;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+  const kw=document.getElementById('search').value.trim().toLowerCase();
+  const list=DATA.filter(d=>(currentCat==='all'||d.cat===currentCat)&&(!kw||(d.zh+d.en+d.a+d.ae).toLowerCase().includes(kw)));
+  document.getElementById('count').textContent=list.length+' / '+DATA.length;
+  document.getElementById('empty').classList.toggle('hidden',list.length>0);
+  grid.innerHTML=list.map(d=>`<article class="qa ${activeId===d.id?'open':''}" id="${d.id}" data-id="${d.id}">
+    <div class="tag">${({stay:'STAY 入住',facility:'FACILITY 设施',area:'AREA 周边交通',history:'HISTORY 历史',service:'SERVICE 服务'})[d.cat]}</div>
+    <h4>${esc(d.zh)}</h4>${lang!=='zh'?`<p class="en">${esc(d.en)}</p>`:''}
+    <div class="ans">${lang!=='en'?esc(d.a):''}${lang!=='zh'?`<span class="enline">${esc(d.ae)}</span>`:''}<div class="src">出处：${esc(d.s)}</div></div>
+  </article>`).join('');
+  grid.querySelectorAll('.qa').forEach(el=>el.addEventListener('click',()=>{
+    activeId=el.dataset.id;
+    const item=DATA.find(x=>x.id===activeId);
+    render();
+    document.getElementById('handoffInfo').textContent='上下文：已选择「'+item.zh+'」· 仅传递问题类型，不收集证件信息';
+    announceQA(item);
+  }));
+}
+document.getElementById('search').addEventListener('input',render);
+document.querySelectorAll('.cat').forEach(b=>b.addEventListener('click',()=>{currentCat=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render()}));
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;document.querySelectorAll('.lang button').forEach(x=>x.classList.toggle('active',x===b));render()}));
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+  const id=b.dataset.q;currentCat='all';document.getElementById('search').value='';activeId=id;
+  document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat==='all'));render();
+  setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'center'}),50);
+}));
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('search').focus()}});
+const modal=document.getElementById('modal');
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+document.getElementById('transferBtn').addEventListener('click',()=>{
+  /* 改进：点击立刻提示正在联系前台 */
+  showToast('正在为您联系酒店前台，请稍后。/ Connecting you to the front desk, please hold.');
+  const q=activeId?DATA.find(x=>x.id===activeId):null;
+  const now=new Date().toLocaleString('zh-CN',{hour12:false});
+  document.getElementById('ticket').value=
+`【人工转接单 / Handoff ticket】
+生成时间：${now}
+问题类型：${q?q.zh:'未选择具体问题 / 通用咨询'}
+English topic: ${q?q.en:'General inquiry'}
+服务渠道：现场演示问答页（不收集证件、银行卡、房号）
+下一步：前台按官方流程核验订单并继续服务
+Note: No guest ID, card number or room number collected by the bot.`;
+  setTimeout(()=>modal.classList.add('show'),700);
+});
+document.getElementById('closeBtn').addEventListener('click',()=>modal.classList.remove('show'));
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  const t=document.getElementById('ticket');
+  try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}
+  showToast('已复制转接单 / Ticket copied');
+});
+/* ===== 新增：在线对话窗口（左任务栏 + 右对话栏） ===== */
+const chatOverlay=document.getElementById('chatOverlay'),chatLog=document.getElementById('chatLog'),chatInput=document.getElementById('chatInput'),chatTyping=document.getElementById('chatTyping');
+const CHAT={
+ welcome:{user:'你好，你能帮我什么？',html:`<p>您好！我是您的入住管家，可以帮您查入住、设施、交通、周边和历史，也能告诉您<b>准确地点</b>并展示<b>周边环境照片</b>。</p><p>请点左侧任务栏选一项，或直接在下面输入问题（中英文都可以）。</p><div class="chat-note">知识库内置 20 组问答，离线可用；实时信息可点「🌐 联网搜」。</div>`},
+ location:{user:'酒店具体在哪里？',html:`<p>酒店位于<b>武汉市江岸区洞庭街 73 号</b>，处在鄱阳街、洞庭街、兰陵路与黎黄陂路交会处，紧邻黎黄陂路历史街区。</p>
+ <div class="loc-card">
+   <div class="addr">📍 武汉风貌巴公邸酒店（巴公房子）</div>
+   <div class="row"><b>详细地址</b><span>湖北省武汉市江岸区一元街道洞庭街 73 号</span></div>
+   <div class="row"><b>经纬度</b><span>30.586255, 114.300047</span></div>
+   <div class="row"><b>前台电话</b><span>027-59325588</span></div>
+   <div class="map-links">
+     <a href="https://uri.amap.com/marker?position=114.300047,30.586255&name=武汉风貌巴公邸酒店" target="_blank" rel="noopener">高德地图导航</a>
+     <a href="https://api.map.baidu.com/marker?location=30.586255,114.300047&title=武汉风貌巴公邸酒店&content=洞庭街73号&output=html" target="_blank" rel="noopener">百度地图导航</a>
+   </div>
+ </div><div class="chat-note">坐标取自公开地图数据；实际路线请以地图服务实时信息为准。</div>`},
+ photos:{user:'给我看看周边环境照片',html:`<p>这是巴公房子与黎黄陂路一带的实拍照片，点击图片可放大查看。</p>
+ <div class="photo-strip">
+   <figure><img src="images/巴公房子外观.jpg" alt="巴公房子及周边红砖建筑"><figcaption>巴公房子 / 红砖立面</figcaption></figure>
+   <figure><img src="images/黎黄陂路街景.jpg" alt="黎黄陂路街景"><figcaption>黎黄陂路街景</figcaption></figure>
+   <figure><img src="images/周边老建筑.jpg" alt="周边百年老建筑"><figcaption>周边百年建筑</figcaption></figure>
+ </div><div class="chat-note">照片为公开网络素材，仅作环境示意；实景以现场为准。</div>`},
+ traffic:{user:'怎么到酒店？',html:`<p><b>地铁：</b>江汉路站 C 口、大智路站 B 口出站后按导航步行或短途打车。</p><p><b>汉口站：</b>驾车约 7 公里、约 30 分钟。<b>天河机场：</b>驾车约 27 公里、约 40 分钟；酒店提供接送机服务，收费请致电 027-59325588 确认。</p><div class="chat-note">路况随时变化，出发前请用地图查看实时路线。</div>`},
+ nearby:{user:'附近有什么值得逛的？',html:`<p>酒店就在黎黄陂路历史街区旁，步行可达。附近还有<b>宋庆龄汉口旧居、八七会议会址、江汉关与江滩</b>，适合安排半日步行游；去黄鹤楼打车约 10–15 分钟。</p><div class="chat-note">景点开放时间与预约要求请以各场馆官方公告为准。</div>`},
+ human:{user:'我想联系前台',html:`<p>正在为您联系酒店前台，请稍后。转接单已同步问题类型，<b>不会索取证件号、银行卡或房号</b>。</p><p>前台电话：<b>027-59325588</b>。</p><div class="chat-note">如需立即转接，系统将为您弹出转接单。</div>`}
+};
+function chatBubble(role,html){const el=document.createElement('div');el.className='msg '+role;el.innerHTML=html;chatLog.appendChild(el);chatLog.scrollTop=chatLog.scrollHeight;return el}
+function botReply(html,delay=420){chatTyping.classList.add('show');setTimeout(()=>{chatTyping.classList.remove('show');chatBubble('bot','<div class="who">我是您的入住管家 · BANOV BUTLER</div>'+html)},delay)}
+function taskReply(key){
+  const t=CHAT[key];if(!t)return;
+  document.querySelectorAll('.task').forEach(x=>x.classList.toggle('active',x.dataset.task===key));
+  chatBubble('user',esc(t.user));botReply(t.html);
+  if(key==='human')setTimeout(()=>document.getElementById('transferBtn').click(),650);
+}
+function answerFree(text){
+  const q=text.trim();if(!q)return;
+  chatBubble('user',esc(q));const low=q.toLowerCase();
+  const keys=[
+    {re:/位置|地址|在哪|坐标|地图|location|address|where/i,key:'location'},
+    {re:/照片|图片|环境|周边长|photo|picture/i,key:'photos'},
+    {re:/交通|机场|地铁|火车站|打车|怎么去|traffic|airport|metro|station/i,key:'traffic'},
+    {re:/附近|景点|逛|游玩|nearby|attraction/i,key:'nearby'},
+    {re:/人工|前台|真人|客服|human|agent|staff/i,key:'human'}
+  ];
+  const hit=keys.find(k=>k.re.test(low));
+  if(hit){document.querySelectorAll('.task').forEach(x=>x.classList.toggle('active',x.dataset.task===hit.key));botReply(CHAT[hit.key].html);return}
+  const parts=low.split(/[\s，。？！,?.!]+/).filter(p=>p.length>=2);
+  const match=DATA.find(d=>{const s=(d.zh+d.en+d.a+d.ae).toLowerCase();return parts.some(p=>s.includes(p))});
+  if(match){botReply('<p>'+esc(match.a)+'</p>'+(match.ae?'<p style="color:var(--blue)">'+esc(match.ae)+'</p>':'')+'<div class="chat-note">出处：'+esc(match.s)+'</div>');return}
+  botReply('<p>这个问题我暂时没有确切答案。为了不给您错误信息，建议点「🌐 联网搜」查看实时资料，或直接转前台。</p><div class="chat-note">演示版采用内置知识库应答；实时信息以酒店官方渠道为准。</div>');
+}
+document.getElementById('chatEntry').addEventListener('click',()=>{
+  chatOverlay.classList.add('show');
+  if(!chatLog.children.length)taskReply('welcome');
+});
+document.getElementById('chatClose').addEventListener('click',()=>chatOverlay.classList.remove('show'));
+chatOverlay.addEventListener('click',e=>{if(e.target===chatOverlay)chatOverlay.classList.remove('show')});
+document.querySelectorAll('.task').forEach(b=>b.addEventListener('click',()=>taskReply(b.dataset.task)));
+document.getElementById('chatSend').addEventListener('click',()=>{answerFree(chatInput.value);chatInput.value=''});
+chatInput.addEventListener('keydown',e=>{if(e.key==='Enter'){answerFree(chatInput.value);chatInput.value=''}});
+document.getElementById('webSearchBtn').addEventListener('click',()=>{
+  const q=chatInput.value.trim()||'武汉风貌巴公邸酒店 巴公房子';
+  window.open('https://www.bing.com/search?q='+encodeURIComponent(q),'_blank','noopener');
+  showToast('已打开联网搜索 / Web search opened');
+});
+chatLog.addEventListener('click',e=>{if(e.target.tagName==='IMG')window.open(e.target.src,'_blank')});
+
+/* ===== 新增：右上角使用说明 ===== */
+const helpModal=document.getElementById('helpModal');
+document.getElementById('helpBtn').addEventListener('click',()=>helpModal.classList.add('show'));
+document.getElementById('helpClose').addEventListener('click',()=>helpModal.classList.remove('show'));
+helpModal.addEventListener('click',e=>{if(e.target===helpModal)helpModal.classList.remove('show')});
+
+/* ===== 语音助手：我是您的入住管家 ===== */
+const synth=window.speechSynthesis;
+let vlang='zh',lastSpeak={zh:'您好，我是您的入住管家。',en:'Hello, I am your check-in butler.'};
+function pickVoice(lang){
+  const voices=synth.getVoices()||[];
+  const want=lang==='zh'?['zh-CN','zh-Hans','cmn-Hans','zh']:['en-US','en-GB','en'];
+  for(const w of want){const v=voices.find(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(w.toLowerCase()));if(v)return v}
+  return voices[0]||null;
+}
+function setStatus(t){document.getElementById('assistantStatus').textContent=t}
+function speak(text,lang){
+  if(!('speechSynthesis' in window)){setStatus('当前浏览器不支持语音 / Speech unavailable');return}
+  try{synth.cancel()}catch(e){}
+  const u=new SpeechSynthesisUtterance(text);
+  const v=pickVoice(lang);if(v)u.voice=v;
+  u.lang=lang==='zh'?'zh-CN':'en-US';u.rate=lang==='zh'?1.04:.96;u.pitch=1;u.volume=1;
+  const av=document.getElementById('assistantAvatar');
+  av.classList.add('speaking');setStatus(lang==='zh'?'正在播报中… / Speaking':'Speaking now… / 正在播报');
+  const done=()=>{av.classList.remove('speaking');setStatus('待命中 · Standing by')};
+  u.onend=done;u.onerror=done;
+  synth.speak(u);
+}
+function announceQA(d){
+  const zh=d.zh+'。'+d.a,en=(d.en||'')+'. '+(d.ae||'');
+  lastSpeak={zh,en};
+  document.getElementById('assistantTranscript').innerHTML='<b>'+esc(d.zh)+'</b><br>'+esc(d.a)+(d.ae?'<span class="en">'+esc(d.ae)+'</span>':'');
+  speak(vlang==='zh'?zh:en,vlang);
+}
+function setVLang(l){
+  vlang=l;
+  document.querySelectorAll('.voice-lang button').forEach(x=>x.classList.toggle('active',x.dataset.vlang===l));
+  document.getElementById('assistantNameEn').textContent=l==='zh'?'I am your check-in butler':'我是您的入住管家';
+  speak(l==='zh'?'已切换为中文播报。':'Switched to English broadcast.',l);
+}
+document.querySelectorAll('.voice-lang button').forEach(b=>b.addEventListener('click',()=>setVLang(b.dataset.vlang)));
+document.getElementById('assistantLaunch').addEventListener('click',()=>{
+  const p=document.getElementById('assistantPanel');p.classList.toggle('show');
+  if(p.classList.contains('show'))speak(vlang==='zh'?'您好，我是您的入住管家。请问需要什么帮助？':'Hello, I am your check-in butler. How may I help you?',vlang);
+});
+document.getElementById('assistantClose').addEventListener('click',()=>{document.getElementById('assistantPanel').classList.remove('show');try{synth.cancel()}catch(e){}});
+document.getElementById('replayBtn').addEventListener('click',()=>speak(lastSpeak[vlang],vlang));
+document.getElementById('stopBtn').addEventListener('click',()=>{try{synth.cancel()}catch(e){}document.getElementById('assistantAvatar').classList.remove('speaking');setStatus('已停止 · Stopped')});
+document.querySelectorAll('.chip').forEach(b=>{const orig=b.onclick;b.addEventListener('click',()=>{const d=DATA.find(x=>x.id===b.dataset.q);if(d)setTimeout(()=>announceQA(d),80)})});
+render();
+/* 演示截图模式：通过 #shot=xxx 定位页面状态，不影响正常使用 */
+(function(){
+  const m=(location.hash||'').match(/shot=([a-z0-9]+)/);if(!m)return;
+  const s=m[1];
+  document.body.classList.add('shot-'+s);
+  window.scrollTo(0,0);
+  setTimeout(()=>{
+    if(s==='overview'){window.scrollTo(0,0)}
+    if(s==='qa'||s==='facility'){
+      if(s==='facility'){currentCat='facility';document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x.dataset.cat==='facility'));render()}
+      activeId=s==='qa'?'q1':'q4';render();
+      document.getElementById('assistantPanel').classList.add('show');
+      const d=DATA.find(x=>x.id===activeId);lastSpeak={zh:d.zh+'。'+d.a,en:d.en+'. '+d.ae};
+      document.getElementById('assistantTranscript').innerHTML='<b>'+esc(d.zh)+'</b><br>'+esc(d.a)+'<span class="en">'+esc(d.ae)+'</span>';
+      document.getElementById('assistantStatus').textContent='待命中 · Standing by';
+    }
+    if(s==='history'){}
+    if(s==='chat'||s==='chatphotos'){chatOverlay.classList.add('show');taskReply(s==='chat'?'location':'photos')}
+    if(s==='help'){helpModal.classList.add('show')}
+    if(s==='connecting'){showToast('正在为您联系酒店前台，请稍后。/ Connecting you to the front desk, please hold.')}
+    if(s==='handoff'){
+      activeId='q17';render();
+      document.getElementById('handoffInfo').textContent='上下文：已选择「我想找真人怎么办？会问我的证件号吗？」· 仅传递问题类型，不收集证件信息';
+      document.getElementById('ticket').value='【人工转接单 / Handoff ticket】\n生成时间：'+new Date().toLocaleString('zh-CN',{hour12:false})+'\n问题类型：我想找真人怎么办？会问我的证件号吗？\nEnglish topic: How do I reach a human? Will you ask for my ID?\n服务渠道：现场演示问答页（不收集证件、银行卡、房号）\n下一步：前台按官方流程核验订单并继续服务\nNote: No guest ID, card number or room number collected by the bot.';
+      document.getElementById('modal').classList.add('show');
+    }
+  },120);
+})();
+</script>
+
+
+</body></html>
